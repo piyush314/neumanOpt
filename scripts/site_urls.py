@@ -10,26 +10,33 @@ output = docs / "_build" / "html"
 origin = "https://piyushsao.org"
 base = f"{origin}/neumanOpt/"
 
-# Jupyter Book moved the standalone poster files from build/ to _public/.
-# Keep existing links working, but only list the current files in the sitemap.
+# MyST fingerprints HTML attachments. Publish stable URLs for the poster
+# and retain the aliases from the two previous GitHub Pages deployments.
 previous = {
-    "index": "build/index-51e47309cb0a78cc89e69edef684bd79.html",
-    "print": "build/print-c134f5ea317ec0230041b98ced4b6795.html",
-    "svg-gallery": "build/svg-gallery-6c2966834e364a3387b42f83232fed13.html",
+    "index": ("51e47309cb0a78cc89e69edef684bd79", "834fa6f44a4b68e2f6e8812a35d37a7e"),
+    "print": ("c134f5ea317ec0230041b98ced4b6795", "794e2e7596ddebec2d0137c083bebd81"),
+    "svg-gallery": ("6c2966834e364a3387b42f83232fed13", "dfb7ade80392f8107c4ab904fe5019c9"),
 }
 aliases = {}
-for name, old in previous.items():
-    current = list((output / "_public").glob(f"{name}-*.html"))
-    if current:
-        if len(current) != 1:
-            raise ValueError(f"Ambiguous poster URL for {name}. Rebuild in a clean directory.")
-        aliases[output / old] = current[0]
-    elif not (output / old).is_file():
-        raise ValueError(f"Missing poster HTML for {name}")
+for name, (legacy, current) in previous.items():
+    stable = output / "poster" / ("interactive.html" if name == "index" else f"{name}.html")
+    copyfile(docs / "_static/poster" / f"{name}.html", stable)
+    for folder, digest in (("build", legacy), ("_public", current)):
+        directory = output / folder
+        aliases[directory / f"{name}-{digest}.html"] = stable
+        for generated in directory.glob(f"{name}-*.html"):
+            aliases[generated] = stable
 
-# MyST prerenders on a local origin and embeds it in its client routing data.
-def public_origin(text):
-    return re.sub(r'http://(?:pre\.render|localhost:\d+)(?=\\?")', origin, text)
+
+# Rewrite both prerendered HTML and the client-side navigation data.
+def public_urls(text):
+    text = re.sub(r'http://(?:pre\.render|localhost:\d+)(?=\\?")', origin, text)
+    for alias, stable in aliases.items():
+        text = text.replace(
+            "/" + alias.relative_to(output).as_posix(),
+            "/" + stable.relative_to(output).as_posix(),
+        )
+    return text
 
 
 # MyST updates the title without loading another document for internal links.
@@ -53,7 +60,7 @@ for page in sorted(output.rglob("*.html")):
     if page.name == "index.html":
         path = path.removesuffix("index.html")
     url = base + quote(path)
-    html = public_origin(page.read_text(encoding="utf-8"))
+    html = public_urls(page.read_text(encoding="utf-8"))
     head, end, body = html.partition("</head>")
     if not end:
         raise ValueError(f"Missing </head> in {page}")
@@ -73,16 +80,17 @@ for page in sorted(output.rglob("*.html")):
 
 for data in output.glob("*.json"):
     text = data.read_text(encoding="utf-8")
-    if public_origin(text) != text:
-        data.write_text(public_origin(text), encoding="utf-8")
+    updated = public_urls(text)
+    if updated != text:
+        data.write_text(updated, encoding="utf-8")
 
 for old, current in aliases.items():
     old.parent.mkdir(exist_ok=True)
     copyfile(current, old)
 
 # The gallery loads relative SVG files which MyST doesn't discover.
-for gallery in output.rglob("svg-gallery-*.html"):
-    copytree(docs / "_static/poster/svg", gallery.parent / "svg", dirs_exist_ok=True)
+for folder in ("poster", "build", "_public"):
+    copytree(docs / "_static/poster/svg", output / folder / "svg", dirs_exist_ok=True)
 
 ET.indent(sitemap)
 ET.ElementTree(sitemap).write(output / "sitemap.xml", encoding="utf-8", xml_declaration=True)
