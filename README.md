@@ -138,12 +138,12 @@ What this tells you:
 
 Documentation site:
 
-- Homepage: <https://piyush314.github.io/neumanOpt/>
-- Installation guide: <https://piyush314.github.io/neumanOpt/install>
-- First steps tutorial: <https://piyush314.github.io/neumanOpt/tutorials/first-steps>
-- Certified kernels tutorial: <https://piyush314.github.io/neumanOpt/tutorials/certified-kernels>
-- Cost model tutorial: <https://piyush314.github.io/neumanOpt/tutorials/cost-model-and-benefit-plot>
-- Paper page: <https://piyush314.github.io/neumanOpt/paper>
+- Homepage: <https://piyushsao.org/neumanOpt/>
+- Installation guide: <https://piyushsao.org/neumanOpt/install/>
+- First steps tutorial: <https://piyushsao.org/neumanOpt/tutorials/first-steps/>
+- Certified kernels tutorial: <https://piyushsao.org/neumanOpt/tutorials/certified-kernels/>
+- Cost model tutorial: <https://piyushsao.org/neumanOpt/tutorials/cost-model-and-benefit-plot/>
+- Paper page: <https://piyushsao.org/neumanOpt/paper/>
 
 Run in Colab:
 
@@ -173,7 +173,7 @@ If you want the theory behind the implementation, read
 ## Where To Start
 
 If you are new to the package, start with the
-[documentation homepage](https://piyush314.github.io/neumanOpt/) or the
-[first steps tutorial](https://piyush314.github.io/neumanOpt/tutorials/first-steps).
+[documentation homepage](https://piyushsao.org/neumanOpt/) or the
+[first steps tutorial](https://piyushsao.org/neumanOpt/tutorials/first-steps/).
 Then use `kernel_catalog()` to compare available kernels and
 `load_certified_kernel()` to inspect the higher-radix certified data.

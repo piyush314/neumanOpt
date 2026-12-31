@@ -33,6 +33,7 @@ the build.
 pip install -r docs/requirements.txt
 cd docs
 BASE_URL=/neumanOpt MPLBACKEND=Agg jupyter-book build --html --execute --force --ci
+python ../scripts/site_urls.py
 ```
 
 After a successful build, the generated site will be in `docs/_build/html`.
